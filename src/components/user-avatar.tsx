@@ -1,28 +1,29 @@
+"use client";
+
+import * as React from "react";
 import { cn } from "../lib/utils";
 import { Identicon } from "./identicon";
 
 interface UserAvatarProps {
-    /** The Firebase UID, used to derive the identicon fallback. */
     uid: string;
-    /** The user's uploaded icon URL, if any. Falls back to an identicon when null/undefined. */
     iconUrl?: string | null;
-    /** Width and height in pixels. @default 64 */
     size?: number;
     className?: string;
 }
 
-/**
- * Renders the user's uploaded icon, or a deterministic identicon fallback
- * derived from their UID when no icon is set. The single place that decides
- * how a user's avatar is displayed, so every app renders it consistently.
- */
 export function UserAvatar({
     uid,
     iconUrl,
     size = 64,
     className,
 }: UserAvatarProps) {
-    if (iconUrl) {
+    const [failed, setFailed] = React.useState(false);
+
+    React.useEffect(() => {
+        setFailed(false);
+    }, [iconUrl]);
+
+    if (iconUrl && !failed) {
         return (
             <img
                 src={iconUrl}
@@ -32,6 +33,7 @@ export function UserAvatar({
                     "rounded-full object-cover shrink-0 max-w-none",
                     className,
                 )}
+                onError={() => setFailed(true)}
             />
         );
     }
